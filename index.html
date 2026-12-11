@@ -435,22 +435,35 @@ function buildPayload() {
   };
 }
 
+function syncChipsActiveState() {
+  const curCm = $('#cm').value.trim();
+  $('#chips').querySelectorAll('[data-chip]').forEach(btn => {
+    const val = btn.dataset.chip;
+    const parts = curCm.split(';').map(p => p.trim()).filter(Boolean);
+    btn.classList.toggle('active', parts.includes(val));
+  });
+}
+
 function renderChips(action) {
   const list = CHIPS_BY_ACTION[action] || [];
   $('#chips').innerHTML = list.map(txt => `<button type="button" class="btn chip" data-chip="${esc(txt)}">${esc(txt)}</button>`).join('');
   $('#chips').querySelectorAll('[data-chip]').forEach(btn => {
     btn.onclick = () => {
       const val = btn.dataset.chip;
-      const curCm = $('#cm').value.trim();
-      if (!curCm) {
-        $('#cm').value = val;
-      } else if (!curCm.includes(val)) {
-        $('#cm').value = `${curCm}; ${val}`;
+      const parts = $('#cm').value.split(';').map(p => p.trim()).filter(Boolean);
+      const idx = parts.indexOf(val);
+      if (idx !== -1) {
+        parts.splice(idx, 1);
+        $('#cm').value = parts.join('; ');
+      } else {
+        parts.push(val);
+        $('#cm').value = parts.join('; ');
       }
-      btn.classList.add('active');
+      syncChipsActiveState();
       $('#pv').textContent = buildPayload().text;
     };
   });
+  syncChipsActiveState();
 }
 
 function openDlg(action, id){
@@ -459,6 +472,7 @@ function openDlg(action, id){
   $('#dlgMeta').textContent = cur.s
     ? `${cur.s.day.title}, ${cur.s.day.date} · ${cur.s.time}–${cur.s.end} · ${D.venues[cur.s.venue].name}`
     : (action === 'cancel' ? 'Укажите в комментарии дату и время тренировки, на которую не сможете прийти.' : 'Напишите, какие дни и время вам удобны.');
+  $('#cm').value = '';
   $('#cm').placeholder = action === 'split' ? 'Например: будни после 19:00 или воскресенье утром' : 'Пожелания, тариф или уточнение';
   $('#cp').textContent = '';
   $('#cancelBanner').classList.toggle('show', action === 'cancel');
@@ -476,7 +490,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-action]');
   if (b) openDlg(b.dataset.action, b.dataset.id);
 });
-['#nm','#cm'].forEach(s => $(s).addEventListener('input', () => { $('#pv').textContent = buildPayload().text; }));
+['#nm','#cm'].forEach(s => $(s).addEventListener('input', () => { syncChipsActiveState(); $('#pv').textContent = buildPayload().text; }));
 $('#close').onclick = closeDlg;
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeDlg(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(); });
