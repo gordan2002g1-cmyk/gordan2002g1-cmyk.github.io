@@ -1,9 +1,9 @@
-// Данные расписания GreenAce (v5).
-// Обновляются при изменениях состава, переносах или отменах.
+// Данные расписания GreenAce (v9).
+// Подключена автоматическая отправка заявок через Google Apps Script Web App.
 window.TENNIS = {
   updated: "11 декабря 2026",
   organizerTelegram: "Gordan777",
-  botWebhookUrl: "",
+  botWebhookUrl: "https://script.google.com/macros/s/AKfycbyjQyDX4XgSchRl1b7Tfx9_3La5zSQH9fbnJBa3Y2eQzCGW42iCkau3xsQDLtUqWQk3/exec",
   monthsAhead: 3,
   // Финансовые ориентиры для быстрой оценки заполняемости групп (₽)
   economics: {
