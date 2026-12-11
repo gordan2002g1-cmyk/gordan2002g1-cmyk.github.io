@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GreenAce — расписание групповых тренировок по теннису</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,10 +21,12 @@ a{color:inherit}
 header.top{background:var(--court);color:#F5F0E6;position:relative;overflow:hidden}
 header.top .wrap{padding-top:28px;padding-bottom:36px;position:relative;z-index:1}
 .court-lines{position:absolute;inset:0;opacity:.14;pointer-events:none}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;font-size:22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;font-size:22px;flex-wrap:wrap}
 .brand svg{width:26px;height:26px}
+.tg-pill{margin-left:auto;font-size:12px;font-weight:700;background:rgba(217,230,80,.18);color:var(--ball);border:1px solid rgba(217,230,80,.45);padding:4px 10px;border-radius:999px;display:none}
+.tg-pill.on{display:inline-flex;align-items:center;gap:6px}
 h1{font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:800;margin-top:22px;letter-spacing:-.01em}
-.sub{margin-top:10px;color:#D6E2D7;max-width:520px}
+.sub{margin-top:10px;color:#D6E2D7;max-width:560px}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500}
 .stat b{color:var(--ball);font-weight:700}
@@ -58,15 +61,21 @@ h2 small{font-size:15px;font-weight:500;color:var(--muted)}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
 .btn.ghost:hover{border-color:#BFB5A3}
 .btn.clay{background:var(--clay);color:#fff}
+.btn.chip{font-size:12px;padding:6px 10px;border-radius:8px;background:#F1ECE1;border-color:#DFD5C5;color:var(--ink)}
+.btn.chip.active{background:var(--court-soft);border-color:var(--court);color:var(--court)}
 .btn:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:16px}
 .panel p+p{margin-top:8px}
-.grid.one{grid-template-columns:1fr;max-width:640px}
+.grid.one{grid-template-columns:1fr;max-width:680px}
 .rule{margin-top:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .rule h3{font-size:18px}
 .rule p+p{margin-top:0}
 .hint{font-size:14px;color:var(--muted);background:#F1ECE1;border-radius:10px;padding:12px;border-left:3px solid var(--ball)}
 .hint b{color:var(--ink)}
+.cancel-banner{display:none;background:var(--clay-soft);border:1.5px solid #E4B29D;border-left:4px solid var(--clay);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.cancel-banner.show{display:block}
+.cancel-banner b{color:var(--clay)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .rulenote{font-size:13px;color:var(--clay);font-weight:500}
 .month{padding-top:28px}
 .mtitle{font-size:26px;font-weight:800;padding-bottom:4px;border-bottom:2px solid var(--court)}
@@ -94,17 +103,21 @@ h2 small{font-size:15px;font-weight:500;color:var(--muted)}
 .steps{list-style:none;display:grid;gap:12px;counter-reset:s}
 .steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:s}
 .steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--court);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.kpi-box{background:#F1ECE1;border-radius:12px;padding:12px 14px}
+.kpi-box small{display:block;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.kpi-box strong{font-size:20px;font-weight:800;color:var(--ink)}
 footer{padding:36px 0 48px;color:var(--muted);font-size:13px}
 .overlay{position:fixed;inset:0;background:rgba(20,28,22,.5);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
 .overlay.open{display:flex}
-.dialog{background:var(--surface);border-radius:20px;max-width:440px;width:100%;padding:22px;display:grid;gap:14px;max-height:92vh;overflow:auto}
+.dialog{background:var(--surface);border-radius:20px;max-width:460px;width:100%;padding:22px;display:grid;gap:12px;max-height:92vh;overflow:auto}
 @media(min-width:600px){.overlay{align-items:center}}
 .dialog h3{font-size:20px}
 .dialog .meta{font-size:14px;color:var(--muted)}
 label{font-size:14px;font-weight:600;display:grid;gap:6px}
-input,textarea{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);width:100%}
+input,textarea{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);width:100%}
 input:focus,textarea:focus{outline:none;border-color:var(--court)}
-.preview{font-size:14px;background:#F1ECE1;border-radius:10px;padding:12px;white-space:pre-wrap}
+.preview{font-size:13px;line-height:1.45;background:#F1ECE1;border-radius:10px;padding:12px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .copied{font-size:13px;color:var(--court);min-height:18px}
 </style>
 </head>
@@ -114,9 +127,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--court)}
     <g fill="none" stroke="#fff" stroke-width="2"><rect x="20" y="20" width="360" height="160"/><line x1="200" y1="20" x2="200" y2="180"/><line x1="20" y1="45" x2="380" y2="45"/><line x1="20" y1="155" x2="380" y2="155"/><line x1="110" y1="45" x2="110" y2="155"/><line x1="290" y1="45" x2="290" y2="155"/><line x1="110" y1="100" x2="290" y2="100"/></g>
   </svg>
   <div class="wrap">
-    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#D9E650"/><path d="M4.5 5.5c3 2.5 3 10.5 0 13M19.5 5.5c-3 2.5-3 10.5 0 13" stroke="#fff" stroke-width="1.6" fill="none"/></svg>GreenAce</div>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#D9E650"/><path d="M4.5 5.5c3 2.5 3 10.5 0 13M19.5 5.5c-3 2.5-3 10.5 0 13" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
+      <span>GreenAce</span>
+      <span class="tg-pill" id="tgBadge">Telegram Mini App</span>
+    </div>
     <h1>Расписание на <span id="week"></span></h1>
-    <p class="sub">Групповые тренировки по теннису на три месяца вперёд. Выберите тренировку и запишитесь в пару нажатий. Если не получается прийти, тоже отметьте, чтобы место досталось кому-то из листа ожидания.</p>
+    <p class="sub">Групповые тренировки по теннису на три месяца вперёд. Выберите тренировку и запишитесь в пару нажатий. Если не получается прийти, тоже отметьте заранее — так место достанется кому-то из листа ожидания.</p>
     <div class="stats" id="stats"></div>
   </div>
 </header>
@@ -157,10 +174,18 @@ input:focus,textarea:focus{outline:none;border-color:var(--court)}
     <div class="panel">
       <ol class="steps">
         <li>Выберите тренировку со свободным местом и нажмите «Записаться».</li>
-        <li>Введите имя — откроется Telegram-чат с организатором (@Gordan777) с готовым сообщением.</li>
+        <li>Имя из Telegram подставится автоматически (при необходимости его можно поправить) — откроется заявка организатору (@Gordan777).</li>
         <li>Организатор подтвердит запись, и ваше имя появится в расписании.</li>
         <li>Если группа заполнена, встаньте в лист ожидания: при отмене место предложат вам.</li>
       </ol>
+    </div>
+  </section>
+
+  <section id="organizer">
+    <h2>Заполняемость и потенциал слотов</h2>
+    <div class="panel">
+      <p style="font-size:14px;color:var(--muted)">Быстрая оценка свободных мест и потенциала добора в выбранном месяце (ориентир: 4 000 ₽/игрок при аренде корта 5 250 ₽ в Курьяново и 8 000 ₽ в Tennis77).</p>
+      <div class="kpi-row" id="kpiRow"></div>
     </div>
   </section>
 </main>
@@ -170,37 +195,43 @@ input:focus,textarea:focus{outline:none;border-color:var(--court)}
   <div class="dialog">
     <h3 id="dlgTitle"></h3>
     <div class="meta" id="dlgMeta"></div>
-    <label>Ваше имя<input id="nm" autocomplete="name" placeholder="Например, Мария"></label>
+    <div class="cancel-banner" id="cancelBanner">
+      <b>Внимание — правило 24 часов:</b> бесплатная отмена действует не позже чем за <b>24 часа</b> до начала тренировки. Если отменяете позже или в последний момент, сообщите организатору сразу — постараемся найти замену из листа ожидания.
+    </div>
+    <label>Ваше имя / @username<input id="nm" autocomplete="name" placeholder="Например, Мария"></label>
+    <div>
+      <div class="meta" style="font-weight:600;color:var(--ink)">Быстрые заметки:</div>
+      <div class="chips" id="chips"></div>
+    </div>
     <label>Комментарий (необязательно)<textarea id="cm" rows="2" placeholder="Пожелания, вопрос, удобное время"></textarea></label>
     <div class="rulenote" id="rn"></div>
     <div class="preview" id="pv"></div>
     <div class="actions">
       <button class="btn primary" id="send">Отправить в Telegram</button>
-      <button class="btn ghost" id="copy">Скопировать текст</button>
+      <button class="btn ghost" id="copy">Скопировать шаблон</button>
       <button class="btn ghost" id="close">Отмена</button>
     </div>
     <div class="copied" id="cp" aria-live="polite"></div>
   </div>
 </div>
 
+<script src="data.js"></script>
 <script>
 window.TENNIS = window.TENNIS || {
   updated: "11 декабря 2026",
   organizerTelegram: "Gordan777",
+  botWebhookUrl: "",
   monthsAhead: 3,
+  economics: { defaultPrice: 4000, courtRent: { kur: 5250, t77: 8000 } },
   venues: {
     kur: { name: "Стадион «Курьяново»", map: "https://yandex.ru/maps/?text=%D1%81%D1%82%D0%B0%D0%B4%D0%B8%D0%BE%D0%BD%20%D0%9A%D1%83%D1%80%D1%8C%D1%8F%D0%BD%D0%BE%D0%B2%D0%BE%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0" },
     t77: { name: "Tennis77, м. Окружная", map: "https://yandex.ru/maps/?text=Tennis77%20%D0%9E%D0%BA%D1%80%D1%83%D0%B6%D0%BD%D0%B0%D1%8F%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0" }
   },
   weekly: [
-    { id: "sat-1000", weekday: 6, time: "10:00", end: "11:30", type: "Сплит", venue: "kur", capacity: 2,
-      players: ["Артём", "Яна"], private: true },
-    { id: "sat-1130", weekday: 6, time: "11:30", end: "13:00", type: "Группа", venue: "kur", capacity: 4,
-      players: ["Юлия", "Ирина", "Илья"] },
-    { id: "sat-1700", weekday: 6, time: "17:00", end: "19:00", type: "Группа", venue: "t77", capacity: 4,
-      players: ["Лена", "Иван", "Даша", "Аля"] },
-    { id: "sun-1900", weekday: 0, time: "19:00", end: "21:00", type: "Группа", venue: "t77", capacity: 4,
-      players: ["Юлия", "Лена"] }
+    { id: "sat-1000", weekday: 6, time: "10:00", end: "11:30", type: "Сплит", venue: "kur", capacity: 2, players: ["Артём", "Яна"], private: true },
+    { id: "sat-1130", weekday: 6, time: "11:30", end: "13:00", type: "Группа", venue: "kur", capacity: 4, players: ["Юлия", "Ирина", "Илья"] },
+    { id: "sat-1700", weekday: 6, time: "17:00", end: "19:00", type: "Группа", venue: "t77", capacity: 4, players: ["Лена", "Иван", "Даша", "Аля"] },
+    { id: "sun-1900", weekday: 0, time: "19:00", end: "21:00", type: "Группа", venue: "t77", capacity: 4, players: ["Юлия", "Лена"] }
   ],
   overrides: {
     "2026-12-12": { "sat-1130": { players: ["Юлия", "Ирина", "Илья", "Никита"] } },
@@ -209,14 +240,38 @@ window.TENNIS = window.TENNIS || {
     "2026-12-26": { "sat-1700": { players: ["Юлия", "Лена", "Иван"] } }
   },
   extra: [
-    { date: "2026-12-19", id: "sat-1000-moved", time: "10:00", end: "11:30", type: "Группа", venue: "kur", capacity: 4,
-      players: ["Юлия", "Иван", "Аля"] }
+    { date: "2026-12-19", id: "sat-1000-moved", time: "10:00", end: "11:30", type: "Группа", venue: "kur", capacity: 4, players: ["Юлия", "Иван", "Аля"] }
   ]
 };
 
 const D = window.TENNIS;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+let tgUser = null;
+if (tg) {
+  try {
+    tg.ready();
+    tg.expand();
+    tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+    if (tgUser || tg.platform) {
+      $('#tgBadge').classList.add('on');
+    }
+  } catch (e) {}
+}
+
+function formatTgUserName(u) {
+  if (!u) return '';
+  const full = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+  if (full && u.username) return `${full} (@${u.username})`;
+  if (full) return full;
+  if (u.username) return `@${u.username}`;
+  return '';
+}
+
+const initialTgName = formatTgUserName(tgUser);
+
 const MONTHS = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 const MONTHS_G = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const WD = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
@@ -224,6 +279,11 @@ const WD_S = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const pad = n => String(n).padStart(2,'0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const formatRuDate = key => {
+  const [y, m, d] = key.split('-');
+  return `${d}.${m}.${y}`;
+};
+
 const mskParts = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).reduce((o,p)=>(o[p.type]=p.value,o),{});
 const today = new Date(+mskParts.year, +mskParts.month-1, +mskParts.day);
 const nowMin = (+mskParts.hour % 24) * 60 + (+mskParts.minute);
@@ -275,7 +335,37 @@ function weekLabel(W){
   return `${a.getDate()} ${MONTHS_G[a.getMonth()]} – ${b.getDate()} ${MONTHS_G[b.getMonth()]}`;
 }
 
-$('#tabs').innerHTML = `<a href="#schedule">Расписание</a><a href="#prices">Стоимость</a><a href="#rules">Правила отмены</a><a href="#how">Как записаться</a>`;
+$('#tabs').innerHTML = `<a href="#schedule">Расписание</a><a href="#prices">Стоимость</a><a href="#rules">Правила отмены</a><a href="#how">Как записаться</a><a href="#organizer">Потенциал</a>`;
+
+function renderMonthKpi(M) {
+  let activeSessions = 0;
+  let totalFreeSeats = 0;
+  let totalOccupied = 0;
+  let totalCapacity = 0;
+  const priceUnit = (D.economics && D.economics.defaultPrice) || 4000;
+
+  M.weeks.forEach(W => {
+    W.items.forEach(s => {
+      if (s.private || s.cancelled) return;
+      activeSessions += 1;
+      const occ = s.players.length;
+      const capN = s.capacity;
+      totalOccupied += occ;
+      totalCapacity += capN;
+      totalFreeSeats += Math.max(0, capN - occ);
+    });
+  });
+
+  const fillPct = totalCapacity > 0 ? Math.round((totalOccupied / totalCapacity) * 100) : 0;
+  const upsideRub = totalFreeSeats * priceUnit;
+
+  $('#kpiRow').innerHTML = `
+    <div class="kpi-box"><small>Тренировок в месяце</small><strong>${activeSessions}</strong></div>
+    <div class="kpi-box"><small>Заполненность слотов</small><strong>${fillPct}% (${totalOccupied}/${totalCapacity})</strong></div>
+    <div class="kpi-box"><small>Свободных мест</small><strong>${totalFreeSeats}</strong></div>
+    <div class="kpi-box"><small>Потенциал добора (ориентир)</small><strong>+${upsideRub.toLocaleString('ru-RU')} ₽</strong></div>
+  `;
+}
 
 $('#days').innerHTML = `<div class="mswitch" id="schedule" role="group" aria-label="Месяц">${months.map((M,mi)=>`<button data-m="${M.mk}" aria-pressed="${mi===0}">${cap(MONTHS[M.m])}</button>`).join('')}</div>` + months.map((M, mi) => `
   <section id="m${M.mk}" class="month" ${mi===0?'':'hidden'}>
@@ -286,9 +376,14 @@ $('#days').innerHTML = `<div class="mswitch" id="schedule" role="group" aria-lab
         <div class="grid">${W.items.map(card).join('')}</div>
       </div>`).join('')}
   </section>`).join('');
+
+if (months[0]) renderMonthKpi(months[0]);
+
 document.querySelectorAll('.mswitch button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.mswitch button').forEach(x => x.setAttribute('aria-pressed', x === b));
   document.querySelectorAll('.month').forEach(m => m.hidden = m.id !== 'm' + b.dataset.m);
+  const chosen = months.find(m => m.mk === b.dataset.m);
+  if (chosen) renderMonthKpi(chosen);
 });
 
 function card(s){
@@ -325,47 +420,157 @@ function card(s){
 }
 
 const TITLES = { join:'Записаться на тренировку', wait:'Встать в лист ожидания', cancel:'Не смогу прийти', split:'Запросить разовый сплит' };
-const VERB = { join:'Хочу записаться на тренировку', wait:'Хочу в лист ожидания на тренировку', cancel:'Не смогу прийти на тренировку', split:'Хочу разовый сплит' };
-let cur = null, savedName = '';
-function msg(){
-  const name = $('#nm').value.trim() || '[имя]';
-  const c = $('#cm').value.trim();
-  let t = `Привет! Это ${name}. ${VERB[cur.action]}`;
-  if (cur.s) t += `: ${cur.s.day.title.toLowerCase()} ${cur.s.day.date}, ${cur.s.time}–${cur.s.end}, ${D.venues[cur.s.venue].name}.`;
-  else t += '.';
-  if (c) t += `\n${c}`;
-  return t;
+const ACTION_LABEL = { join:'Запись', wait:'Лист ожидания', cancel:'Отмена', split:'Разовый сплит' };
+const CHIPS_BY_ACTION = {
+  join: ['Абонемент', 'Разово', 'Готов взять горящее место'],
+  wait: ['Лист ожидания', 'Разово', 'Напишу, если освободится'],
+  cancel: ['Отмена более чем за 24ч', 'Отмена менее чем за 24ч', 'Постараюсь прийти в другой день'],
+  split: ['Будни вечером', 'Выходные утром', 'Нужен партнёр']
+};
+
+let cur = null, savedName = initialTgName;
+if (initialTgName) $('#nm').value = initialTgName;
+
+function buildPayload() {
+  const player = ($('#nm').value || '').trim() || '[имя]';
+  const comment = ($('#cm').value || '').trim();
+  const s = cur ? cur.s : null;
+  const actionCode = cur ? cur.action : 'join';
+  const actionText = ACTION_LABEL[actionCode] || 'Заявка';
+  const dateStr = s ? formatRuDate(s.key) : 'уточняется в комментарии';
+  const weekdayStr = s ? s.day.title.toLowerCase() : 'уточняется';
+  const timeStr = s ? `${s.time}–${s.end}` : 'уточняется';
+  const venueStr = s ? D.venues[s.venue].name : 'уточняется';
+
+  const lines = [
+    'GREENACE ЗАЯВКА',
+    `Действие: ${actionText}`,
+    `Дата: ${dateStr}`,
+    `День недели: ${weekdayStr}`,
+    `Время: ${timeStr}`,
+    `Площадка: ${venueStr}`,
+    `Игрок: ${player}`,
+    `Telegram ID: ${tgUser && tgUser.id ? tgUser.id : 'не определён'}`,
+    `Комментарий: ${comment || '—'}`
+  ];
+
+  return {
+    text: lines.join('
+'),
+    data: {
+      source: 'greenace_miniapp_v5',
+      action: actionCode,
+      action_label: actionText,
+      date_iso: s ? s.key : null,
+      date_ru: dateStr,
+      weekday: weekdayStr,
+      time: timeStr,
+      venue: venueStr,
+      player,
+      tg_user: tgUser ? {
+        id: tgUser.id,
+        first_name: tgUser.first_name || '',
+        last_name: tgUser.last_name || '',
+        username: tgUser.username || ''
+      } : null,
+      comment
+    }
+  };
 }
+
+function renderChips(action) {
+  const list = CHIPS_BY_ACTION[action] || [];
+  $('#chips').innerHTML = list.map(txt => `<button type="button" class="btn chip" data-chip="${esc(txt)}">${esc(txt)}</button>`).join('');
+  $('#chips').querySelectorAll('[data-chip]').forEach(btn => {
+    btn.onclick = () => {
+      const val = btn.dataset.chip;
+      const curCm = $('#cm').value.trim();
+      if (!curCm) {
+        $('#cm').value = val;
+      } else if (!curCm.includes(val)) {
+        $('#cm').value = `${curCm}; ${val}`;
+      }
+      btn.classList.add('active');
+      $('#pv').textContent = buildPayload().text;
+    };
+  });
+}
+
 function openDlg(action, id){
   cur = { action, s: id ? sessById[id] : null };
   $('#dlgTitle').textContent = TITLES[action];
-  $('#dlgMeta').textContent = cur.s ? `${cur.s.day.title}, ${cur.s.day.date} · ${cur.s.time}–${cur.s.end} · ${D.venues[cur.s.venue].name}` : (action === 'cancel' ? 'Укажите в комментарии, на какую тренировку не сможете прийти.' : 'Напишите, какие дни и время вам удобны.');
-  $('#cm').placeholder = action === 'split' ? 'Например: будни после 19:00 или воскресенье утром' : 'Пожелания или вопрос';
+  $('#dlgMeta').textContent = cur.s
+    ? `${cur.s.day.title}, ${cur.s.day.date} · ${cur.s.time}–${cur.s.end} · ${D.venues[cur.s.venue].name}`
+    : (action === 'cancel' ? 'Укажите в комментарии дату и время тренировки, на которую не сможете прийти.' : 'Напишите, какие дни и время вам удобны.');
+  $('#cm').placeholder = action === 'split' ? 'Например: будни после 19:00 или воскресенье утром' : 'Пожелания, тариф или уточнение';
   $('#cp').textContent = '';
-  $('#rn').textContent = action === 'cancel' ? 'Бесплатная отмена — не позже чем за 24 часа до начала. Чем раньше напишете, тем лучше.' : '';
-  $('#nm').value = savedName;
-  $('#pv').textContent = msg();
+  $('#cancelBanner').classList.toggle('show', action === 'cancel');
+  $('#rn').textContent = action === 'cancel' ? 'Сообщите заранее — так проще передать место кому-то из листа ожидания.' : '';
+  if (!$('#nm').value.trim() && savedName) $('#nm').value = savedName;
+  renderChips(action);
+  $('#pv').textContent = buildPayload().text;
   $('#ov').classList.add('open');
   setTimeout(() => $('#nm').focus(), 50);
 }
+
 function closeDlg(){ $('#ov').classList.remove('open'); }
+
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action]');
   if (b) openDlg(b.dataset.action, b.dataset.id);
 });
-['#nm','#cm'].forEach(s => $(s).addEventListener('input', () => { $('#pv').textContent = msg(); }));
+['#nm','#cm'].forEach(s => $(s).addEventListener('input', () => { $('#pv').textContent = buildPayload().text; }));
 $('#close').onclick = closeDlg;
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeDlg(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(); });
-$('#send').onclick = () => {
-  if ($('#nm').value.trim()) savedName = $('#nm').value.trim();
-  const t = encodeURIComponent(msg());
+
+$('#send').onclick = async () => {
+  const trimmedName = $('#nm').value.trim();
+  if (trimmedName) savedName = trimmedName;
+  const payload = buildPayload();
+
+  if (D.botWebhookUrl) {
+    try {
+      const res = await fetch(D.botWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload.data)
+      });
+      if (res.ok) {
+        $('#cp').textContent = 'Заявка напрямую отправлена в бота!';
+        if (tg && typeof tg.showAlert === 'function') {
+          tg.showAlert('Заявка отправлена организатору!');
+        }
+        return;
+      }
+    } catch (err) {}
+  }
+
+  if (tg && tg.initData && typeof tg.sendData === 'function' && tg.initDataUnsafe && tg.initDataUnsafe.query_id) {
+    try {
+      tg.sendData(JSON.stringify(payload.data));
+      $('#cp').textContent = 'Данные переданы в бота Telegram.';
+      return;
+    } catch (e) {}
+  }
+
+  const t = encodeURIComponent(payload.text);
   const url = D.organizerTelegram ? `https://t.me/${D.organizerTelegram}?text=${t}` : `https://t.me/share/url?url=%20&text=${t}`;
-  window.open(url, '_blank', 'noopener');
+  if (tg && typeof tg.openTelegramLink === 'function' && url.startsWith('https://t.me/')) {
+    tg.openTelegramLink(url);
+  } else {
+    window.open(url, '_blank', 'noopener');
+  }
 };
+
 $('#copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(msg()); $('#cp').textContent = 'Текст скопирован — вставьте его в чат с организатором.'; }
-  catch { $('#cp').textContent = 'Не удалось скопировать автоматически — выделите текст выше вручную.'; }
+  const textToCopy = buildPayload().text;
+  try {
+    await navigator.clipboard.writeText(textToCopy);
+    $('#cp').textContent = 'Шаблон заявки скопирован — вставьте его в чат или таблицу.';
+  } catch {
+    $('#cp').textContent = 'Не удалось скопировать автоматически — выделите шаблон выше вручную.';
+  }
 };
 </script>
 </body>
