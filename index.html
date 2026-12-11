@@ -72,11 +72,11 @@ h2 small{font-size:15px;font-weight:500;color:var(--muted)}
 .rule p+p{margin-top:0}
 .hint{font-size:14px;color:var(--muted);background:#F1ECE1;border-radius:10px;padding:12px;border-left:3px solid var(--ball)}
 .hint b{color:var(--ink)}
-.cancel-banner{display:none;background:var(--clay-soft);border:1.5px solid #E4B29D;border-left:4px solid var(--clay);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.cancel-banner{display:none;background:var(--court-soft);border:1.5px solid #B7D1BA;border-left:4px solid var(--court);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
 .cancel-banner.show{display:block}
-.cancel-banner b{color:var(--clay)}
+.cancel-banner b{color:var(--court)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.rulenote{font-size:13px;color:var(--clay);font-weight:500}
+.rulenote{font-size:13px;color:var(--court);font-weight:600}
 .month{padding-top:28px}
 .mtitle{font-size:26px;font-weight:800;padding-bottom:4px;border-bottom:2px solid var(--court)}
 .weekend{margin-top:22px}
@@ -424,7 +424,7 @@ const ACTION_LABEL = { join:'Запись', wait:'Лист ожидания', ca
 const CHIPS_BY_ACTION = {
   join: ['Абонемент', 'Разово', 'Готов взять горящее место'],
   wait: ['Лист ожидания', 'Разово', 'Напишу, если освободится'],
-  cancel: ['Отмена более чем за 24ч', 'Отмена менее чем за 24ч', 'Постараюсь прийти в другой день'],
+  cancel: ['Отмена более чем за 24ч', 'Отмена менее чем за 24ч'],
   split: ['Будни вечером', 'Выходные утром', 'Нужен партнёр']
 };
 
