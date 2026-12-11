@@ -136,8 +136,12 @@ input:focus,textarea:focus{outline:none;border-color:var(--court)}
 <nav class="tabs" aria-label="Разделы"><div class="wrap" id="tabs"></div></nav>
 
 <main class="wrap">
-  <div id="days"></div>
+  <div class="panel rule" style="margin-top:18px;gap:8px">
+    <h3>Свободные места и горящие слоты</h3>
+    <p style="font-size:14px;color:var(--muted)">Показываем только тренировки, где сейчас есть свободные места. Если слот отмечен как <b>«Горящее место»</b> — можно быстро заскочить на освободившуюся позицию или отметиться в быстрых заметках, чтобы забрать место при отмене.</p>
+  </div>
 
+  <div id="days"></div>
   <section id="prices">
     <h2>Стоимость</h2>
     <div class="panel">
@@ -210,9 +214,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--court)}
 window.TENNIS = window.TENNIS || {
   updated: "11 декабря 2026",
   organizerTelegram: "Gordan777",
-  botWebhookUrl: "",
+  botWebhookUrl: "https://script.google.com/macros/s/AKfycbyjQyDX4XgSchRl1b7Tfx9_3La5zSQH9fbnJBa3Y2eQzCGW42iCkau3xsQDLtUqWQk3/exec",
   monthsAhead: 3,
-  economics: { defaultPrice: 4000, courtRent: { kur: 5250, t77: 8000 } },
   venues: {
     kur: { name: "Стадион «Курьяново»", map: "https://yandex.ru/maps/?text=%D1%81%D1%82%D0%B0%D0%B4%D0%B8%D0%BE%D0%BD%20%D0%9A%D1%83%D1%80%D1%8C%D1%8F%D0%BD%D0%BE%D0%B2%D0%BE%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0" },
     t77: { name: "Tennis77, м. Окружная", map: "https://yandex.ru/maps/?text=Tennis77%20%D0%9E%D0%BA%D1%80%D1%83%D0%B6%D0%BD%D0%B0%D1%8F%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0" }
@@ -288,9 +291,12 @@ for (let d = new Date(today); d <= winEnd; d.setDate(d.getDate()+1)) {
     .concat((D.extra || []).filter(x => x.date === key && x.type !== 'Сплит'));
   list.forEach(s => {
     if (key === iso(today) && toMin(s.end) <= nowMin) return;
+    if (s.private || s.cancelled) return;
+    const freeCount = Math.max(0, s.capacity - s.players.length);
+    if (freeCount <= 0) return;
     const day = { title: WD[d.getDay()], date: `${d.getDate()} ${MONTHS_G[d.getMonth()]}` };
     const uid = `${key}|${s.id}`;
-    const item = {...s, uid, key, dateObj: new Date(d), day};
+    const item = {...s, uid, key, dateObj: new Date(d), day, freeCount};
     sessById[uid] = item; all.push(item);
   });
 }
@@ -309,13 +315,13 @@ all.forEach(s => {
 });
 
 const first = months[0], last = months[months.length-1];
-$('#week').textContent = first ? (first.mk === last.mk ? MONTHS[first.m] : `${MONTHS[first.m]} — ${MONTHS[last.m]}`) : '';
+$('#week').textContent = first ? (first.mk === last.mk ? MONTHS[first.m] : `${MONTHS[first.m]} — ${MONTHS[last.m]}`) : 'свободные места';
 $('#upd').textContent = D.updated;
 
 const nearest = months[0] && months[0].weeks[0];
 let free = 0;
-if (nearest) nearest.items.forEach(s => { if (!s.private && !s.cancelled) free += Math.max(0, s.capacity - s.players.length); });
-$('#stats').innerHTML = nearest ? `<div class="stat">Ближайшие: <b>${weekLabel(nearest)}</b></div><div class="stat">Свободных мест: <b>${free}</b></div>` : '';
+if (nearest) nearest.items.forEach(s => { free += Math.max(0, s.capacity - s.players.length); });
+$('#stats').innerHTML = nearest ? `<div class="stat">Ближайшие: <b>${weekLabel(nearest)}</b></div><div class="stat">Свободных мест: <b>${free}</b></div>` : `<div class="stat">Свободных мест: <b>0</b></div>`;
 
 function weekLabel(W){
   const ds = [...new Set(W.items.map(s => s.key))].map(k => sessById[W.items.find(s=>s.key===k).uid].dateObj);
@@ -325,19 +331,19 @@ function weekLabel(W){
   return `${a.getDate()} ${MONTHS_G[a.getMonth()]} – ${b.getDate()} ${MONTHS_G[b.getMonth()]}`;
 }
 
-$('#tabs').innerHTML = `<a href="#schedule">Расписание</a><a href="#prices">Стоимость</a><a href="#rules">Правила отмены</a><a href="#how">Как записаться</a>`;
+$('#tabs').innerHTML = `<a href="#schedule">Свободные места</a><a href="#prices">Стоимость</a><a href="#rules">Правила отмены</a><a href="#how">Как записаться</a>`;
 
-
-$('#days').innerHTML = `<div class="mswitch" id="schedule" role="group" aria-label="Месяц">${months.map((M,mi)=>`<button data-m="${M.mk}" aria-pressed="${mi===0}">${cap(MONTHS[M.m])}</button>`).join('')}</div>` + months.map((M, mi) => `
-  <section id="m${M.mk}" class="month" ${mi===0?'':'hidden'}>
-    <h2 class="mtitle">${cap(MONTHS[M.m])} <small>${M.y}</small></h2>
-    ${M.weeks.map((W, wi) => `
-      <div class="weekend${mi===0&&wi===0?' near':''}">
-        <h3 class="wtitle">${weekLabel(W)}${mi===0&&wi===0?' <span class="nearb">Ближайшие</span>':''}</h3>
-        <div class="grid">${W.items.map(card).join('')}</div>
-      </div>`).join('')}
-  </section>`).join('');
-
+$('#days').innerHTML = months.length
+  ? (`<div class="mswitch" id="schedule" role="group" aria-label="Месяц">${months.map((M,mi)=>`<button data-m="${M.mk}" aria-pressed="${mi===0}">${cap(MONTHS[M.m])}</button>`).join('')}</div>` + months.map((M, mi) => `
+    <section id="m${M.mk}" class="month" ${mi===0?'':'hidden'}>
+      <h2 class="mtitle">${cap(MONTHS[M.m])} <small>${M.y}</small></h2>
+      ${M.weeks.map((W, wi) => `
+        <div class="weekend${mi===0&&wi===0?' near':''}">
+          <h3 class="wtitle">${weekLabel(W)}${mi===0&&wi===0?' <span class="nearb">Ближайшие</span>':''}</h3>
+          <div class="grid">${W.items.map(card).join('')}</div>
+        </div>`).join('')}
+    </section>`).join(''))
+  : `<div class="panel" id="schedule"><p>Сейчас в выбранном периоде нет открытых слотов со свободными местами. Вы можете оставить запрос на подбор времени или записаться в лист ожидания через организатора.</p></div>`;
 
 document.querySelectorAll('.mswitch button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.mswitch button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -347,37 +353,29 @@ document.querySelectorAll('.mswitch button').forEach(b => b.onclick = () => {
 function card(s){
   const v = D.venues[s.venue];
   const dayTag = `<div class="dtag">${WD_S[s.dateObj.getDay()]}, ${s.day.date}</div>`;
-  if (s.cancelled) return `<article class="card off">${dayTag}
-    <div class="card-head"><div class="time">${s.time}<span>–${s.end}</span></div><span class="badge">${s.type}</span></div>
-    <div class="status full">Тренировки не будет</div>${s.note ? `<div class="price">${esc(s.note)}</div>` : ''}</article>`;
   const left = Math.max(0, s.capacity - s.players.length);
+  const daysUntil = Math.round((s.dateObj - today) / 86400000);
+  const isHot = daysUntil <= 5;
   const seats = [];
   for (let k=0;k<s.capacity;k++){
     const p = s.players[k];
     seats.push(p ? `<div class="seat"><i></i>${esc(p)}</div>` : `<div class="seat free"><i></i>Свободно</div>`);
   }
-  let status, actions;
-  if (s.private){
-    status = `<div class="status full">Постоянная пара</div>`;
-    actions = `<button class="btn ghost" data-action="cancel" data-id="${s.uid}">Не смогу прийти</button>`;
-  } else if (left > 0){
-    status = `<div class="status ok">${left === 1 ? 'Осталось 1 место' : 'Свободно мест: ' + left}</div>`;
-    actions = `<button class="btn primary" data-action="join" data-id="${s.uid}">Записаться</button><button class="btn ghost" data-action="cancel" data-id="${s.uid}">Не смогу прийти</button>`;
-  } else {
-    status = `<div class="status full">Мест нет</div>`;
-    actions = `<button class="btn clay" data-action="wait" data-id="${s.uid}">В лист ожидания</button><button class="btn ghost" data-action="cancel" data-id="${s.uid}">Не смогу прийти</button>`;
-  }
+  const statusText = left === 1
+    ? (isHot ? 'Горящее место · Осталось 1 место до полного состава' : 'Осталось 1 место')
+    : (isHot ? `Горящее место · Свободно мест: ${left}` : `Свободно мест: ${left}`);
+  const actions = `<button class="btn primary" data-action="join" data-id="${s.uid}">Записаться</button><button class="btn ghost" data-action="cancel" data-id="${s.uid}">Не смогу прийти</button>`;
   return `<article class="card">${dayTag}
-    <div class="card-head"><div class="time">${s.time}<span>–${s.end}</span></div><span class="badge ${s.type==='Сплит'?'split':''}">${s.type}</span></div>
+    <div class="card-head"><div class="time">${s.time}<span>–${s.end}</span></div><span class="badge">${isHot ? 'Горящее место' : s.type}</span></div>
     <div class="venue"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><a href="${v.map}" target="_blank" rel="noopener">${esc(v.name)}</a></div>
     <div class="seats">${seats.join('')}</div>
-    ${status}
+    <div class="status ok">${statusText}</div>
     <div class="actions">${actions}</div>
     <div class="price">Стоимость: *</div>
   </article>`;
 }
 
-const TITLES = { join:'Записаться на тренировку', wait:'Встать в лист ожидания', cancel:'Не смогу прийти', split:'Запросить разовый сплит' };
+const TITLES = { join:'Записаться на свободное место', wait:'Встать в лист ожидания', cancel:'Не смогу прийти', split:'Запросить разовый сплит' };
 const ACTION_LABEL = { join:'Запись', wait:'Лист ожидания', cancel:'Отмена', split:'Разовый сплит' };
 const CHIPS_BY_ACTION = {
   join: ['Абонемент', 'Разово', 'Готов взять горящее место'],
@@ -415,7 +413,7 @@ function buildPayload() {
   return {
     text: lines.join('\n'),
     data: {
-      source: 'greenace_miniapp_v5',
+      source: 'greenace_miniapp_v14',
       action: actionCode,
       action_label: actionText,
       date_iso: s ? s.key : null,
@@ -437,9 +435,9 @@ function buildPayload() {
 
 function syncChipsActiveState() {
   const curCm = $('#cm').value.trim();
+  const parts = curCm.split(';').map(p => p.trim()).filter(Boolean);
   $('#chips').querySelectorAll('[data-chip]').forEach(btn => {
     const val = btn.dataset.chip;
-    const parts = curCm.split(';').map(p => p.trim()).filter(Boolean);
     btn.classList.toggle('active', parts.includes(val));
   });
 }
@@ -450,15 +448,13 @@ function renderChips(action) {
   $('#chips').querySelectorAll('[data-chip]').forEach(btn => {
     btn.onclick = () => {
       const val = btn.dataset.chip;
-      const parts = $('#cm').value.split(';').map(p => p.trim()).filter(Boolean);
-      const idx = parts.indexOf(val);
-      if (idx !== -1) {
-        parts.splice(idx, 1);
-        $('#cm').value = parts.join('; ');
-      } else {
-        parts.push(val);
-        $('#cm').value = parts.join('; ');
+      const rawParts = $('#cm').value.split(';').map(p => p.trim()).filter(Boolean);
+      const alreadySelected = rawParts.includes(val);
+      const customParts = rawParts.filter(p => !list.includes(p));
+      if (!alreadySelected) {
+        customParts.unshift(val);
       }
+      $('#cm').value = customParts.join('; ');
       syncChipsActiveState();
       $('#pv').textContent = buildPayload().text;
     };
