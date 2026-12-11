@@ -103,10 +103,6 @@ h2 small{font-size:15px;font-weight:500;color:var(--muted)}
 .steps{list-style:none;display:grid;gap:12px;counter-reset:s}
 .steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:s}
 .steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--court);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
-.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
-.kpi-box{background:#F1ECE1;border-radius:12px;padding:12px 14px}
-.kpi-box small{display:block;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
-.kpi-box strong{font-size:20px;font-weight:800;color:var(--ink)}
 footer{padding:36px 0 48px;color:var(--muted);font-size:13px}
 .overlay{position:fixed;inset:0;background:rgba(20,28,22,.5);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
 .overlay.open{display:flex}
@@ -181,13 +177,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--court)}
     </div>
   </section>
 
-  <section id="organizer">
-    <h2>Заполняемость и потенциал слотов</h2>
-    <div class="panel">
-      <p style="font-size:14px;color:var(--muted)">Быстрая оценка свободных мест и потенциала добора в выбранном месяце (ориентир: 4 000 ₽/игрок при аренде корта 5 250 ₽ в Курьяново и 8 000 ₽ в Tennis77).</p>
-      <div class="kpi-row" id="kpiRow"></div>
-    </div>
-  </section>
+
 </main>
 <footer><div class="wrap">Расписание обновлено: <span id="upd"></span></div></footer>
 
@@ -335,37 +325,8 @@ function weekLabel(W){
   return `${a.getDate()} ${MONTHS_G[a.getMonth()]} – ${b.getDate()} ${MONTHS_G[b.getMonth()]}`;
 }
 
-$('#tabs').innerHTML = `<a href="#schedule">Расписание</a><a href="#prices">Стоимость</a><a href="#rules">Правила отмены</a><a href="#how">Как записаться</a><a href="#organizer">Потенциал</a>`;
+$('#tabs').innerHTML = `<a href="#schedule">Расписание</a><a href="#prices">Стоимость</a><a href="#rules">Правила отмены</a><a href="#how">Как записаться</a>`;
 
-function renderMonthKpi(M) {
-  let activeSessions = 0;
-  let totalFreeSeats = 0;
-  let totalOccupied = 0;
-  let totalCapacity = 0;
-  const priceUnit = (D.economics && D.economics.defaultPrice) || 4000;
-
-  M.weeks.forEach(W => {
-    W.items.forEach(s => {
-      if (s.private || s.cancelled) return;
-      activeSessions += 1;
-      const occ = s.players.length;
-      const capN = s.capacity;
-      totalOccupied += occ;
-      totalCapacity += capN;
-      totalFreeSeats += Math.max(0, capN - occ);
-    });
-  });
-
-  const fillPct = totalCapacity > 0 ? Math.round((totalOccupied / totalCapacity) * 100) : 0;
-  const upsideRub = totalFreeSeats * priceUnit;
-
-  $('#kpiRow').innerHTML = `
-    <div class="kpi-box"><small>Тренировок в месяце</small><strong>${activeSessions}</strong></div>
-    <div class="kpi-box"><small>Заполненность слотов</small><strong>${fillPct}% (${totalOccupied}/${totalCapacity})</strong></div>
-    <div class="kpi-box"><small>Свободных мест</small><strong>${totalFreeSeats}</strong></div>
-    <div class="kpi-box"><small>Потенциал добора (ориентир)</small><strong>+${upsideRub.toLocaleString('ru-RU')} ₽</strong></div>
-  `;
-}
 
 $('#days').innerHTML = `<div class="mswitch" id="schedule" role="group" aria-label="Месяц">${months.map((M,mi)=>`<button data-m="${M.mk}" aria-pressed="${mi===0}">${cap(MONTHS[M.m])}</button>`).join('')}</div>` + months.map((M, mi) => `
   <section id="m${M.mk}" class="month" ${mi===0?'':'hidden'}>
@@ -377,13 +338,10 @@ $('#days').innerHTML = `<div class="mswitch" id="schedule" role="group" aria-lab
       </div>`).join('')}
   </section>`).join('');
 
-if (months[0]) renderMonthKpi(months[0]);
 
 document.querySelectorAll('.mswitch button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.mswitch button').forEach(x => x.setAttribute('aria-pressed', x === b));
   document.querySelectorAll('.month').forEach(m => m.hidden = m.id !== 'm' + b.dataset.m);
-  const chosen = months.find(m => m.mk === b.dataset.m);
-  if (chosen) renderMonthKpi(chosen);
 });
 
 function card(s){
