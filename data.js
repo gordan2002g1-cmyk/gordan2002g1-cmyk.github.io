@@ -3,7 +3,7 @@
 window.TENNIS = {
   updated: "11 декабря 2026",
   organizerTelegram: "Gordan777",
-  botWebhookUrl: "https://script.google.com/macros/s/AKfycbwyCWJ1xJF-gLowq1gNyjdmIONBFF6HzXT95pdJhd6VXoV1RKaLvoJDCIPHNrJoQPpsy/exec",
+  botWebhookUrl: "https://script.google.com/macros/s/AKfycbyCWJ1xJF-gLowq1gNyjdmIONBFF6HzXT95pdJhd6VXoV1RKaLvoJDCIPHNrJoQPpsy/exec",
   monthsAhead: 3,
   // Финансовые ориентиры для быстрой оценки заполняемости групп (₽)
   economics: {
