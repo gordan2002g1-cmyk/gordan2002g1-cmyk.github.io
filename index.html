@@ -215,7 +215,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--court)}
 window.TENNIS = window.TENNIS || {
   updated: "11 декабря 2026",
   organizerTelegram: "Gordan777",
-  botWebhookUrl: "https://script.google.com/macros/s/AKfycbwyCWJ1xJF-gLowq1gNyjdmIONBFF6HzXT95pdJhd6VXoV1RKaLvoJDCIPHrJoQPpsy/exec",
+  botWebhookUrl: "https://script.google.com/macros/s/AKfycbwyCWJ1xJF-gLowq1gNyjdmIONBFF6HzXT95pdJhd6VXoV1RKaLvoJDCIPHNrJoQPpsy/exec",
   monthsAhead: 3,
   venues: {
     kur: { name: "Стадион «Курьяново»", map: "https://yandex.ru/maps/?text=%D1%81%D1%82%D0%B0%D0%B4%D0%B8%D0%BE%D0%BD%20%D0%9A%D1%83%D1%80%D1%8C%D1%8F%D0%BD%D0%BE%D0%B2%D0%BE%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0" },
@@ -501,10 +501,10 @@ $('#send').onclick = async () => {
     try {
       const res = await fetch(D.botWebhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+
         body: JSON.stringify(payload.data)
       });
-      if (res.ok) {
+      if (res.ok && (await res.json()).ok === true) {
         $('#cp').textContent = 'Заявка напрямую отправлена в бота!';
         if (tg && typeof tg.showAlert === 'function') {
           tg.showAlert('Заявка отправлена организатору!');
